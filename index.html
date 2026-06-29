@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13352b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lendly">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Lendly — Loan Tracker</title>
+<style>
+  :root{
+    --bg:#e9eeea;--card:#fff;--ink:#16221d;--ink-soft:#5c6b64;--ink-faint:#90a098;
+    --pine:#13352b;--pine-2:#1f4d3f;--accent:#3fae86;--accent-soft:#dff0e7;--accent-ink:#1d7a55;
+    --warn-bg:#fde7e6;--warn-ink:#c4392f;--amber-bg:#fff1dd;--amber-ink:#b87514;
+    --line:#e2e8e4;--shadow:0 1px 2px rgba(20,40,32,.04),0 8px 24px rgba(20,40,32,.06);
+    --r:22px;--r-sm:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:460px;margin:0 auto;min-height:100vh;padding:18px 18px calc(108px + env(safe-area-inset-bottom));position:relative}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  :focus-visible{outline:2px solid var(--pine);outline-offset:2px;border-radius:8px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 18px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:38px;height:38px;border-radius:12px;background:var(--pine);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+  .brand h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-.3px}
+  .icon-btn{width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink-soft)}
+  .icon-btn:active{transform:scale(.95)}
+  .icon-btn svg{width:20px;height:20px}
+
+  .hero{background:linear-gradient(165deg,var(--pine-2),var(--pine));color:#fff;border-radius:var(--r);padding:22px 22px 20px;box-shadow:0 12px 30px rgba(19,53,43,.22)}
+  .hero .lbl{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#9dc4b5;font-weight:700;margin:0 0 6px}
+  .hero .amt{font-size:42px;font-weight:800;letter-spacing:-1.4px;margin:0;line-height:1.05}
+  .hero .sub{margin:8px 0 0;font-size:13.5px;color:#bcd6cc}
+  .bar{height:9px;border-radius:99px;background:#0d2820;display:flex;overflow:hidden;margin-top:18px}
+  .bar i{display:block;height:100%}
+  .bar .s-paid{background:#7fe0b6}.bar .s-chg{background:#3c7d68}.bar .s-prin{background:#1c4538}
+  .legend{display:flex;gap:14px;margin-top:11px;font-size:12px;color:#a9c8bd;flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .heroStats{display:flex;gap:8px;margin-top:16px}
+  .heroStats div{flex:1;background:rgba(255,255,255,.07);border-radius:13px;padding:10px 11px;min-width:0}
+  .heroStats .k{font-size:10px;color:#9dc4b5;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+  .heroStats .v{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:26px 4px 12px}
+  .sec-head h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.2px}
+  .pill{background:var(--card);box-shadow:var(--shadow);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:800;color:var(--ink)}
+  .pill.count{min-width:30px;text-align:center;color:var(--ink-soft)}
+
+  .chips{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;background:var(--card);box-shadow:var(--shadow);border-radius:99px;padding:8px 15px;font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  .chip.on{background:var(--pine);color:#fff}
+
+  .search{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:var(--r-sm);padding:11px 14px;box-shadow:var(--shadow);margin:0 0 12px}
+  .search svg{width:18px;height:18px;color:var(--ink-faint);flex:none}
+  .search input{border:none;outline:none;width:100%;background:none;color:var(--ink)}
+
+  .lcard{background:var(--card);border-radius:var(--r);padding:17px 18px;box-shadow:var(--shadow);margin-bottom:12px;cursor:pointer;transition:transform .12s ease}
+  .lcard:active{transform:scale(.985)}
+  .lc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .lc-name{font-size:18px;font-weight:800;letter-spacing:-.2px;margin:0;display:flex;align-items:center;gap:8px}
+  .tag{font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent-ink);border-radius:7px;padding:2px 7px;letter-spacing:.2px}
+  .lc-amt{font-size:20px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+  .lc-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 11px}
+  .lc-bar i{display:block;height:100%;background:var(--pine)}
+  .lc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lc-meta{font-size:13px;color:var(--ink-soft)}
+  .badge{font-size:12.5px;font-weight:800;border-radius:99px;padding:5px 11px;white-space:nowrap}
+  .b-ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .b-over{background:var(--warn-bg);color:var(--warn-ink)}
+  .b-paid{background:#e6efe9;color:#3a6b52}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--ink-soft)}
+  .empty .em-ic{width:62px;height:62px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;margin:0 auto 16px;color:var(--accent-ink)}
+  .empty h3{margin:0 0 6px;color:var(--ink);font-size:17px}
+  .empty p{margin:0;font-size:14px;max-width:250px;margin-inline:auto}
+
+  .dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 62%,rgba(233,238,234,0));pointer-events:none}
+  .dock-inner{width:100%;max-width:460px;display:flex;gap:11px;pointer-events:auto}
+  .cta{flex:1;background:var(--pine);color:#fff;border-radius:18px;padding:17px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(19,53,43,.28)}
+  .cta:active{transform:scale(.98)}
+  .dock .icon-btn{width:54px;height:54px;border-radius:18px}
+
+  .scrim{position:fixed;inset:0;background:rgba(15,30,24,.42);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-radius:26px 26px 0 0;max-width:460px;margin:0 auto;transform:translateY(110%);transition:transform .28s cubic-bezier(.32,.72,0,1);max-height:92vh;overflow-y:auto;padding:8px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(15,30,24,.18)}
+  .sheet.on{transform:translateY(0)}
+  .grab{width:40px;height:5px;border-radius:99px;background:#c7d2cb;margin:8px auto 14px}
+  .sheet h2{font-size:21px;font-weight:800;margin:0 0 4px;letter-spacing:-.3px}
+  .sheet .desc{color:var(--ink-soft);font-size:14px;margin:0 0 18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin:0 0 6px;padding-left:2px}
+  .field input,.field select,.field textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--ink);outline:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .row2{display:flex;gap:11px}.row2 .field{flex:1}
+  .seg{display:flex;gap:7px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:62px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 6px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .seg button.on{background:var(--pine);border-color:var(--pine);color:#fff}
+  .save{width:100%;background:var(--pine);color:#fff;border-radius:15px;padding:16px;font-size:16px;font-weight:800;margin-top:8px}
+  .save:active{transform:scale(.99)}
+  .hint{font-size:12.5px;color:var(--ink-faint);margin:7px 2px 0}
+  .calc{background:var(--accent-soft);color:var(--accent-ink);border-radius:13px;padding:12px 14px;font-size:13.5px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px}
+  .more{width:100%;text-align:left;color:var(--ink-soft);font-weight:700;font-size:14px;padding:6px 2px 14px;display:flex;align-items:center;gap:7px}
+  .more svg{width:16px;height:16px;transition:transform .2s}
+
+  .d-head{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+  .d-back{width:42px;height:42px;border-radius:13px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink-soft);flex:none}
+  .d-head .who{flex:1;min-width:0}
+  .d-head .who h2{font-size:21px;font-weight:800;margin:0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .d-head .who p{margin:1px 0 0;font-size:13px;color:var(--ink-soft)}
+  .contact{display:flex;gap:9px;margin-bottom:16px}
+  .contact a{flex:1;background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:12px;text-align:center;font-size:14px;font-weight:700;color:var(--accent-ink);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px}
+  .contact a svg{width:17px;height:17px}
+  .d-hero{background:linear-gradient(165deg,var(--pine-2),var(--pine));color:#fff;border-radius:var(--r);padding:20px;margin-bottom:14px}
+  .d-hero .lbl{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:#9dc4b5;font-weight:700;margin:0}
+  .d-hero .amt{font-size:34px;font-weight:800;letter-spacing:-1px;margin:3px 0 0}
+  .d-hero .meta{margin-top:12px;display:flex;gap:18px;font-size:13px;color:#bcd6cc}
+  .d-hero .meta b{color:#fff;display:block;font-size:15px;font-weight:800}
+  .acts{display:flex;gap:9px;margin-bottom:10px}
+  .acts button{flex:1;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:800}
+  .a-pay{background:var(--pine);color:#fff}
+  .a-int{background:var(--card);box-shadow:var(--shadow);color:var(--ink)}
+  .a-paid{background:var(--accent-soft);color:var(--accent-ink)}
+  .share-btn{width:100%;background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:13px;font-size:14px;font-weight:800;color:var(--accent-ink);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .share-btn svg{width:17px;height:17px}
+  .infocard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 16px;margin-bottom:14px}
+  .inforow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .inforow:last-child{border-bottom:none}
+  .inforow span{color:var(--ink-soft)}.inforow b{font-weight:700;text-align:right}
+  .ledger{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 4px}
+  .ent{display:flex;align-items:center;gap:13px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .ent:last-child{border-bottom:none}
+  .ent .ei{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .ei-pay{background:var(--accent-soft);color:var(--accent-ink)}
+  .ei-int{background:var(--amber-bg);color:var(--amber-ink)}
+  .ei-pen{background:var(--warn-bg);color:var(--warn-ink)}
+  .ei-disb{background:#e7edf5;color:#3a5a8c}
+  .ent .et{flex:1;min-width:0}
+  .ent .et b{font-size:14.5px;font-weight:700;display:block}
+  .ent .et span{font-size:12.5px;color:var(--ink-faint)}
+  .ent .ev{font-size:15px;font-weight:800;white-space:nowrap}
+  .ev.plus{color:var(--accent-ink)}.ev.minus{color:var(--ink)}
+  .danger{width:100%;text-align:center;color:var(--warn-ink);font-weight:700;font-size:14px;padding:16px;margin-top:6px}
+
+  .settings-grp{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .srow{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+  .srow:last-child{border-bottom:none}
+  .srow svg{width:19px;height:19px;color:var(--ink-soft);flex:none}
+  .srow b{font-size:15px;font-weight:600;flex:1}
+  .srow.warn b{color:var(--warn-ink)}
+  .toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;transition:all .25s ease;z-index:80;pointer-events:none;box-shadow:0 8px 24px rgba(19,53,43,.3)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .gate{position:fixed;inset:0;z-index:100;background:linear-gradient(165deg,var(--pine-2),var(--pine));display:none;align-items:center;justify-content:center;padding:24px}
+  .gate.on{display:flex}
+  .gate-card{width:100%;max-width:360px;text-align:center;color:#fff}
+  .gate-logo{width:60px;height:60px;border-radius:18px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:800;font-size:30px;margin:0 auto 20px}
+  .gate-card h2{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:-.4px}
+  .gate-card>p{color:#bcd6cc;font-size:14.5px;margin:0 0 22px;line-height:1.5}
+  .gate-card input{width:100%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:15px;color:#fff;text-align:center;letter-spacing:2px;font-weight:700;outline:none;text-transform:uppercase}
+  .gate-card input::placeholder{color:#7fa093;letter-spacing:1px;font-weight:400;text-transform:none}
+  .gate-card input:focus{border-color:var(--accent)}
+  .gate-err{display:none;color:#ffb3ad;font-size:13px;margin:10px 0 0;font-weight:600}
+  .gate-card button{width:100%;background:#fff;color:var(--pine);border-radius:14px;padding:16px;font-size:16px;font-weight:800;margin-top:16px}
+  .gate-card button:active{transform:scale(.99)}
+  .gate-foot{color:#7fa093;font-size:12.5px;margin:18px 0 0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div class="dock" id="dock">
+  <div class="dock-inner">
+    <button class="cta" onclick="openLoan()">＋ New loan</button>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Settings & backup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">L</div>
+    <h2>Activate Lendly</h2>
+    <p>Enter the license key from your purchase to unlock the app on this device.</p>
+    <input id="lic-input" placeholder="LENDLY-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="gate-err" id="lic-err">That key isn't valid. Check for typos and try again.</p>
+    <button onclick="activate()">Unlock</button>
+    <p class="gate-foot">One-time license · works offline once activated</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- storage ---------- */
+const KEY = "lendly.v1";
+const LS = (function(){
+  try{ const t="__l";localStorage.setItem(t,"1");localStorage.removeItem(t);return localStorage; }
+  catch(e){ const m={}; return { getItem:k=>k in m?m[k]:null, setItem:(k,v)=>{m[k]=String(v)}, removeItem:k=>{delete m[k]} }; }
+})();
+let db = load();
+function load(){
+  try{ const r=LS.getItem(KEY); if(r) return JSON.parse(r); }catch(e){}
+  return { borrowers:[], loans:[], settings:{ name:"Lendly", currency:"₱", defaultRate:20 } };
+}
+function save(){ try{ LS.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+
+/* ---------- license gate ---------- */
+/* SECRET must be IDENTICAL in the key-generator tool. Change it and all previously issued keys stop working. */
+const SECRET = "lndly-2026-k9Qx7vZ";
+const LICKEY = "lendly.lic";
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function lhash(str){
+  let h=0x811c9dc5>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+  h^=h>>>15; h=Math.imul(h,0x2c1b3c6d)>>>0; h^=h>>>12; h=Math.imul(h,0x297a2d39)>>>0; h^=h>>>15;
+  return h>>>0;
+}
+function toB32(num,len){ let s="",n=num>>>0; for(let i=0;i<len;i++){ s=B32[n&31]+s; n=Math.floor(n/32); } return s; }
+function macFor(serial){ return toB32(lhash(serial+SECRET),4)+toB32(lhash(SECRET+serial+"#"),4); }
+function normKey(raw){
+  let s=String(raw||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
+  if(s.indexOf("LENDLY")===0) s=s.slice(6);
+  if(s.length!==12) return null;
+  s=s.replace(/O/g,"0").replace(/[IL]/g,"1").replace(/U/g,"V");
+  return s;
+}
+function validateKey(raw){ const b=normKey(raw); if(!b) return false; return b.slice(4)===macFor(b.slice(0,4)); }
+function isActivated(){ try{ const r=LS.getItem(LICKEY); if(!r) return false; return validateKey(JSON.parse(r).key); }catch(e){ return false; } }
+function activate(){
+  const inp=document.getElementById("lic-input"), err=document.getElementById("lic-err");
+  if(validateKey(inp.value)){
+    try{ LS.setItem(LICKEY, JSON.stringify({key:normKey(inp.value),at:todayISO()})); }catch(e){}
+    document.getElementById("gate").classList.remove("on"); boot();
+  } else { err.style.display="block"; inp.focus(); inp.select(); }
+}
+function showGate(){
+  const g=document.getElementById("gate"); g.classList.add("on");
+  const inp=document.getElementById("lic-input");
+  inp.onkeydown=e=>{ if(e.key==="Enter") activate(); };
+  setTimeout(()=>inp.focus(),200);
+}
+function changeKey(){ try{ LS.removeItem(LICKEY); }catch(e){} closeSheet(); document.getElementById("lic-input").value=""; document.getElementById("lic-err").style.display="none"; showGate(); }
+function boot(){ render(); }
+
+/* ---------- helpers ---------- */
+const uid = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const cur = ()=> db.settings.currency || "₱";
+function money(n){ n=Number(n)||0; return cur()+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function money0(n){ n=Math.round(Number(n)||0); return cur()+n.toLocaleString("en-PH"); }
+function todayISO(){ const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+function addDays(iso,n){ const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function parseNum(v){ return Number(String(v).replace(/[^0-9.]/g,""))||0; }
+function fmtDate(iso){ if(!iso) return "—"; const d=new Date(iso+"T00:00:00"); return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+function daysBetween(a,b){ return Math.round((new Date(b+"T00:00:00") - new Date(a+"T00:00:00"))/86400000); }
+function addDue(iso,sched,interval){
+  const d=new Date(iso+"T00:00:00");
+  if(sched==="daily") d.setDate(d.getDate()+1);
+  else if(sched==="weekly") d.setDate(d.getDate()+7);
+  else if(sched==="biweekly") d.setDate(d.getDate()+14);
+  else if(sched==="monthly") d.setMonth(d.getMonth()+1);
+  else if(sched==="custom") d.setDate(d.getDate()+(interval||1));
+  else return iso; // onetime: no advance
+  return d.toISOString().slice(0,10);
+}
+const SCHED_LBL={daily:"Daily",weekly:"Weekly",biweekly:"Bi-weekly",monthly:"Monthly",custom:"Custom",onetime:"One-time"};
+function schedLabel(l){ if(l.sched==="custom") return "Every "+(l.interval||0)+" days"; if(l.sched==="onetime") return "One-time"; return SCHED_LBL[l.sched]; }
+
+/* ---------- loan math ---------- */
+function sumType(l,t){ return l.txns.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0); }
+function totalInterest(l){ return sumType(l,"interest"); }
+function totalPenalty(l){ return sumType(l,"penalty"); }
+function charges(l){ return totalInterest(l)+totalPenalty(l); }
+function collected(l){ return sumType(l,"payment"); }
+function repayable(l){ return l.principal + charges(l); }
+function outstanding(l){ return Math.max(0, repayable(l) - collected(l)); }
+function earned(l){ return Math.min(collected(l), charges(l)); } /* charges actually collected = profit so far */
+function isPaid(l){ return outstanding(l) <= 0.005; }
+function statusOf(l){
+  if(isPaid(l)) return "paid";
+  if(l.nextDue && daysBetween(l.nextDue, todayISO())>0) return "overdue";
+  return "active";
+}
+function borrowerOf(l){ return db.borrowers.find(b=>b.id===l.borrowerId) || {name:"—",phone:""}; }
+function segments(l){
+  const paid=collected(l), chg=charges(l), prin=l.principal;
+  const chgLeft=Math.max(0,chg-paid);
+  const prinLeft=Math.max(0,prin-Math.max(0,paid-chg));
+  return {paid,chgLeft,prinLeft,total:prin+chg};
+}
+
+/* ---------- state ---------- */
+let view={name:"home",loanId:null};
+let query="";
+let filter="all";
+
+function render(){
+  if(view.name==="detail"){ document.getElementById("dock").style.display="none"; renderDetail(); return; }
+  document.getElementById("dock").style.display="flex";
+  renderHome();
+}
+
+function topbar(){
+  return `<div class="topbar">
+    <div class="brand"><div class="logo">${(db.settings.name||"L").charAt(0).toUpperCase()}</div><h1>${esc(db.settings.name||"Lendly")}</h1></div>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>`;
+}
+
+function passesFilter(l){
+  const st=statusOf(l);
+  if(filter==="overdue") return st==="overdue";
+  if(filter==="active") return st==="active";
+  if(filter==="paid") return st==="paid";
+  return true;
+}
+function orderedLoans(){
+  return db.loans.slice().sort((a,b)=>{
+    const rank={overdue:0,active:1,paid:2};
+    const d=rank[statusOf(a)]-rank[statusOf(b)];
+    return d!==0?d:(a.nextDue||"").localeCompare(b.nextDue||"");
+  });
+}
+
+function renderHome(){
+  const loans=db.loans.slice();
+  const app=document.getElementById("app");
+  if(loans.length===0){
+    app.innerHTML=topbar()+`
+      <div class="empty">
+        <div class="em-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3>No loans yet</h3>
+        <p>Add your first borrower and the loan you gave out. Interest is applied automatically.</p>
+      </div>`;
+    return;
+  }
+  const live=loans.filter(l=>!isPaid(l));
+  const totalOut=live.reduce((s,l)=>s+outstanding(l),0);
+  const totalCollected=loans.reduce((s,l)=>s+collected(l),0);
+  const totalEarned=loans.reduce((s,l)=>s+earned(l),0);
+  const overdueAmt=loans.filter(l=>statusOf(l)==="overdue").reduce((s,l)=>s+outstanding(l),0);
+  const borrowerCount=new Set(live.map(l=>l.borrowerId)).size;
+
+  let p=0,c=0,r=0;
+  live.forEach(l=>{const s=segments(l);p+=s.paid;c+=s.chgLeft;r+=s.prinLeft;});
+  const tot=p+c+r||1;
+
+  const collect=loans.filter(l=>{const s=statusOf(l);return s==="overdue"||(s==="active"&&l.nextDue&&daysBetween(todayISO(),l.nextDue)<=7);})
+                     .sort((a,b)=>(a.nextDue||"").localeCompare(b.nextDue||""));
+  const collectTotal=collect.reduce((s,l)=>s+outstanding(l),0);
+
+  app.innerHTML=topbar()+`
+    <div class="hero">
+      <p class="lbl">Out on loan</p>
+      <p class="amt">${money(totalOut)}</p>
+      <p class="sub">Across ${borrowerCount} borrower${borrowerCount===1?"":"s"} · ${money(totalCollected)} collected so far</p>
+      <div class="bar"><i class="s-paid" style="width:${p/tot*100}%"></i><i class="s-chg" style="width:${c/tot*100}%"></i><i class="s-prin" style="width:${r/tot*100}%"></i></div>
+      <div class="legend"><span><i class="dot" style="background:#7fe0b6"></i>Collected</span><span><i class="dot" style="background:#3c7d68"></i>Charges due</span><span><i class="dot" style="background:#1c4538"></i>Principal due</span></div>
+      <div class="heroStats">
+        <div><div class="k">Collected</div><div class="v">${money0(totalCollected)}</div></div>
+        <div><div class="k">Earned</div><div class="v">${money0(totalEarned)}</div></div>
+        <div><div class="k">Overdue</div><div class="v">${money0(overdueAmt)}</div></div>
+      </div>
+    </div>
+
+    ${collect.length?`<div class="sec-head"><h2>To collect</h2><span class="pill">${money(collectTotal)}</span></div>${collect.map(loanCard).join("")}`:""}
+
+    <div class="sec-head"><h2>All loans</h2><span class="pill count">${loans.length}</span></div>
+    <div class="chips" id="chips">
+      ${["all","overdue","active","paid"].map(f=>`<button class="chip ${filter===f?"on":""}" data-f="${f}" onclick="setFilter('${f}')">${({all:"All",overdue:"Overdue",active:"Active",paid:"Paid"})[f]}</button>`).join("")}
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+      <input id="q" placeholder="Search borrower" value="${esc(query)}" oninput="query=this.value;rerenderList()">
+    </div>
+    <div id="loanList">${listHTML()}</div>`;
+  const q=document.getElementById("q"); if(q&&query){q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+}
+function listHTML(){
+  let arr=orderedLoans().filter(passesFilter);
+  if(query) arr=arr.filter(l=>borrowerOf(l).name.toLowerCase().includes(query.toLowerCase()));
+  return arr.map(loanCard).join("") || `<div class="empty"><p>No loans here yet.</p></div>`;
+}
+function rerenderList(){ const el=document.getElementById("loanList"); if(el) el.innerHTML=listHTML(); }
+function setFilter(f){ filter=f; document.querySelectorAll("#chips .chip").forEach(b=>b.classList.toggle("on",b.dataset.f===f)); rerenderList(); }
+
+function loanCard(l){
+  const b=borrowerOf(l), st=statusOf(l), out=outstanding(l), rep=repayable(l);
+  const pct=rep>0?collected(l)/rep*100:100;
+  let badge = st==="overdue" ? `<span class="badge b-over">${daysBetween(l.nextDue,todayISO())}d overdue</span>`
+            : st==="paid" ? `<span class="badge b-paid">Paid off</span>`
+            : `<span class="badge b-ok">Due ${fmtDate(l.nextDue)}</span>`;
+  const tag = (l.type&&l.type!=="Personal") ? `<span class="tag">${esc(l.type)}</span>` : "";
+  return `<div class="lcard" onclick="openDetail('${l.id}')">
+    <div class="lc-top"><h3 class="lc-name">${esc(b.name)}${tag}</h3><div class="lc-amt">${money(out)}</div></div>
+    <div class="lc-bar"><i style="width:${pct}%"></i></div>
+    <div class="lc-foot"><span class="lc-meta">${schedLabel(l)} · ${money0(l.principal)} · ${l.rate}%</span>${badge}</div>
+  </div>`;
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- detail ---------- */
+function openDetail(id){ view={name:"detail",loanId:id}; render(); window.scrollTo(0,0); }
+function goHome(){ view={name:"home",loanId:null}; render(); }
+function renderDetail(){
+  const l=db.loans.find(x=>x.id===view.loanId);
+  if(!l){ goHome(); return; }
+  const b=borrowerOf(l), out=outstanding(l), st=statusOf(l);
+  const txns=l.txns.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.seq-a.seq));
+  const statusLine = st==="paid"?"Fully paid":st==="overdue"?`${daysBetween(l.nextDue,todayISO())} days overdue`:`Next due ${fmtDate(l.nextDue)}`;
+  const extras=[];
+  if(l.type) extras.push(["Type",l.type]);
+  if(l.collateral) extras.push(["Collateral",l.collateral]);
+  if(l.comaker) extras.push(["Co-maker",l.comaker]);
+  extras.push(["Earned so far",money(earned(l))]);
+
+  document.getElementById("app").innerHTML=`
+    <div class="d-head">
+      <button class="d-back" onclick="goHome()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="who"><h2>${esc(b.name)}</h2><p>${statusLine}</p></div>
+      <button class="d-back" onclick="editBorrower('${b.id}')" aria-label="Edit borrower"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    </div>
+    ${b.phone?`<div class="contact">
+      <a href="tel:${esc(b.phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>Call</a>
+      <a href="sms:${esc(b.phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-4-.8L3 21l1.9-5a8.4 8.4 0 0 1-.8-4 8.5 8.5 0 0 1 16.9-.5Z"/></svg>Message</a>
+    </div>`:""}
+    <div class="d-hero">
+      <p class="lbl">Outstanding balance</p>
+      <p class="amt">${money(out)}</p>
+      <div class="meta"><div><b>${money(repayable(l))}</b>Total repayable</div><div><b>${money(collected(l))}</b>Collected</div><div><b>${l.rate}%</b>${schedLabel(l)}</div></div>
+    </div>
+    <div class="acts">
+      ${st!=="paid"?`<button class="a-pay" onclick="openPayment('${l.id}')">Record payment</button><button class="a-int" onclick="openCharge('${l.id}')">Add charge</button>`:`<button class="a-paid" disabled>✓ Settled</button>`}
+    </div>
+    <button class="share-btn" onclick="shareStatement('${l.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>Send statement to borrower</button>
+    <div class="infocard">${extras.map(e=>`<div class="inforow"><span>${e[0]}</span><b>${esc(e[1])}</b></div>`).join("")}</div>
+    <div class="ledger">
+      <div class="ent">
+        <div class="ei ei-disb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="et"><b>Loan disbursed</b><span>${fmtDate(l.start)}</span></div>
+        <div class="ev minus">${money(l.principal)}</div>
+      </div>
+      ${txns.map(t=>{
+        const pay=t.type==="payment", pen=t.type==="penalty";
+        const cls=pay?"ei-pay":pen?"ei-pen":"ei-int";
+        const label=pay?"Payment received":pen?"Penalty charged":"Interest charged";
+        const icon=pay?`<path d="M20 6 9 17l-5-5"/>`:`<path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>`;
+        return `<div class="ent"><div class="ei ${cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg></div>
+          <div class="et"><b>${label}</b><span>${fmtDate(t.date)}${t.note?" · "+esc(t.note):""}</span></div>
+          <div class="ev ${pay?"plus":"minus"}">${pay?"−":"+"}${money(t.amount)}</div></div>`;
+      }).join("")}
+    </div>
+    <button class="danger" onclick="deleteLoan('${l.id}')">Delete this loan</button>`;
+}
+
+/* ---------- sheet ---------- */
+function openSheet(html){ document.getElementById("sheet").innerHTML=`<div class="grab"></div>`+html; document.getElementById("scrim").classList.add("on"); requestAnimationFrame(()=>document.getElementById("sheet").classList.add("on")); }
+function closeSheet(){ document.getElementById("sheet").classList.remove("on"); document.getElementById("scrim").classList.remove("on"); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),1900); }
+
+/* ---------- new loan ---------- */
+let formSched="weekly", showMore=false;
+function openLoan(){
+  formSched="weekly"; showMore=false;
+  const opts=db.borrowers.map(b=>`<option value="${esc(b.name)}">`).join("");
+  openSheet(`
+    <h2>New loan</h2>
+    <p class="desc">Interest is added automatically when you save.</p>
+    <div class="field"><label>Borrower</label><input id="f-name" list="bl" placeholder="Name" autocomplete="off"><datalist id="bl">${opts}</datalist></div>
+    <div class="field"><label>Phone (optional)</label><input id="f-phone" type="tel" inputmode="tel" placeholder="09xx xxx xxxx"></div>
+    <div class="row2">
+      <div class="field"><label>Principal</label><input id="f-prin" inputmode="decimal" placeholder="0" oninput="calcPreview()"></div>
+      <div class="field"><label>Interest %</label><input id="f-rate" inputmode="decimal" value="${db.settings.defaultRate}" oninput="calcPreview()"></div>
+    </div>
+    <div class="field"><label>Repayment schedule</label>
+      <div class="seg" id="f-seg">${["daily","weekly","biweekly","monthly","custom","onetime"].map(s=>`<button data-s="${s}" class="${s==="weekly"?"on":""}" onclick="setSched('${s}')">${SCHED_LBL[s]}</button>`).join("")}</div>
+    </div>
+    <div id="f-sched-extra"></div>
+    <div class="field"><label>Start date</label><input id="f-start" type="date" value="${todayISO()}" onchange="calcPreview()"></div>
+    <button class="more" id="f-more" onclick="toggleMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>Add details (optional)</button>
+    <div id="f-more-box" style="display:none">
+      <div class="field"><label>Loan type</label>
+        <select id="f-type"><option>Personal</option><option>Business</option><option>Sangla / Collateral</option><option>Appliance / Gadget</option><option>Salary loan</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>Collateral / item held (optional)</label><input id="f-collat" placeholder="e.g. phone, ATM card, jewelry"></div>
+      <div class="field"><label>Co-maker / guarantor (optional)</label><input id="f-comaker" placeholder="Name"></div>
+    </div>
+    <div class="calc" id="f-calc"><span>Total repayable</span><span>${money(0)}</span></div>
+    <button class="save" onclick="saveLoan()">Add loan</button>`);
+  renderSchedExtra();
+  setTimeout(()=>document.getElementById("f-name").focus(),250);
+}
+function setSched(s){ formSched=s; document.querySelectorAll("#f-seg button").forEach(b=>b.classList.toggle("on",b.dataset.s===s)); renderSchedExtra(); calcPreview(); }
+function renderSchedExtra(){
+  const el=document.getElementById("f-sched-extra"); if(!el) return;
+  if(formSched==="custom") el.innerHTML=`<div class="field"><label>Repeat every (days)</label><input id="f-interval" inputmode="numeric" value="15"></div>`;
+  else if(formSched==="onetime") el.innerHTML=`<div class="field"><label>Due date (single lump sum)</label><input id="f-due" type="date" value="${addDays(todayISO(),30)}"></div>`;
+  else el.innerHTML="";
+}
+function toggleMore(){ showMore=!showMore; document.getElementById("f-more-box").style.display=showMore?"block":"none"; document.querySelector("#f-more svg").style.transform=showMore?"rotate(90deg)":"none"; }
+function calcPreview(){
+  const prin=parseNum((document.getElementById("f-prin")||{}).value), rate=parseNum((document.getElementById("f-rate")||{}).value);
+  const c=document.getElementById("f-calc"); if(c) c.innerHTML=`<span>Total repayable (incl. ${money(prin*rate/100)} interest)</span><span>${money(prin*(1+rate/100))}</span>`;
+}
+function saveLoan(){
+  const name=document.getElementById("f-name").value.trim();
+  const phone=document.getElementById("f-phone").value.trim();
+  const prin=parseNum(document.getElementById("f-prin").value);
+  const rate=parseNum(document.getElementById("f-rate").value);
+  const start=document.getElementById("f-start").value||todayISO();
+  if(!name){ toast("Add a borrower name"); return; }
+  if(prin<=0){ toast("Add a principal amount"); return; }
+  let b=db.borrowers.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!b){ b={id:uid(),name,phone,note:""}; db.borrowers.push(b); } else if(phone&&!b.phone){ b.phone=phone; }
+  let interval=null,nextDue;
+  if(formSched==="onetime"){ nextDue=document.getElementById("f-due").value||addDays(start,30); }
+  else if(formSched==="custom"){ interval=parseNum(document.getElementById("f-interval").value)||1; nextDue=addDue(start,"custom",interval); }
+  else { nextDue=addDue(start,formSched); }
+  const loan={ id:uid(), borrowerId:b.id, principal:prin, rate, sched:formSched, interval, start, nextDue, txns:[],
+    type:(document.getElementById("f-type")||{}).value||"Personal",
+    collateral:((document.getElementById("f-collat")||{}).value||"").trim(),
+    comaker:((document.getElementById("f-comaker")||{}).value||"").trim() };
+  if(rate>0) loan.txns.push({id:uid(),type:"interest",amount:prin*rate/100,date:start,note:"Initial interest",seq:1});
+  db.loans.push(loan); save(); closeSheet(); toast("Loan added"); render();
+}
+
+/* ---------- payment ---------- */
+function openPayment(id){
+  const l=db.loans.find(x=>x.id===id);
+  openSheet(`
+    <h2>Record payment</h2><p class="desc">Outstanding: ${money(outstanding(l))}</p>
+    <div class="field"><label>Amount received</label><input id="p-amt" inputmode="decimal" value="${Math.round(outstanding(l))}"></div>
+    <div class="field"><label>Date</label><input id="p-date" type="date" value="${todayISO()}"></div>
+    <div class="field"><label>Note (optional)</label><input id="p-note" placeholder="e.g. partial, GCash"></div>
+    <button class="save" onclick="savePayment('${id}')">Save payment</button>`);
+  setTimeout(()=>{const e=document.getElementById("p-amt");e.focus();e.select();},250);
+}
+function savePayment(id){
+  const l=db.loans.find(x=>x.id===id);
+  const amt=parseNum(document.getElementById("p-amt").value);
+  if(amt<=0){ toast("Enter an amount"); return; }
+  const date=document.getElementById("p-date").value||todayISO();
+  l.txns.push({id:uid(),type:"payment",amount:amt,date,note:document.getElementById("p-note").value.trim(),seq:l.txns.length+1});
+  if(!isPaid(l)&&l.sched!=="onetime") l.nextDue=addDue(l.nextDue||date,l.sched,l.interval);
+  save(); closeSheet(); toast(isPaid(l)?"Loan fully paid 🎉":"Payment recorded"); render();
+}
+
+/* ---------- charge (interest / penalty) ---------- */
+let chargeType="interest";
+function openCharge(id){
+  const l=db.loans.find(x=>x.id===id); chargeType="interest";
+  openSheet(`
+    <h2>Add charge</h2><p class="desc">Current balance: ${money(outstanding(l))}</p>
+    <div class="field"><label>Type</label>
+      <div class="seg" id="c-seg"><button data-t="interest" class="on" onclick="setCharge('${id}','interest')">Interest</button><button data-t="penalty" onclick="setCharge('${id}','penalty')">Penalty (late fee)</button></div>
+    </div>
+    <div class="field"><label>Amount</label><input id="c-amt" inputmode="decimal" value="${Math.round(outstanding(l)*l.rate/100)}"></div>
+    <div class="field"><label>Date</label><input id="c-date" type="date" value="${todayISO()}"></div>
+    <p class="hint" id="c-hint">Suggested = ${l.rate}% of the current balance. Edit freely.</p>
+    <button class="save" onclick="saveCharge('${id}')">Add charge</button>`);
+}
+function setCharge(id,t){
+  const l=db.loans.find(x=>x.id===id); chargeType=t;
+  document.querySelectorAll("#c-seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.getElementById("c-amt").value = t==="interest"?Math.round(outstanding(l)*l.rate/100):"";
+  document.getElementById("c-hint").textContent = t==="interest"?`Suggested = ${l.rate}% of the current balance. Edit freely.`:"Enter the late fee or penalty amount.";
+}
+function saveCharge(id){
+  const l=db.loans.find(x=>x.id===id);
+  const amt=parseNum(document.getElementById("c-amt").value);
+  if(amt<=0){ toast("Enter an amount"); return; }
+  const date=document.getElementById("c-date").value||todayISO();
+  l.txns.push({id:uid(),type:chargeType,amount:amt,date,note:chargeType==="penalty"?"Late penalty":"Interest cycle",seq:l.txns.length+1});
+  save(); closeSheet(); toast(chargeType==="penalty"?"Penalty added":"Interest charged"); render();
+}
+
+/* ---------- statement ---------- */
+async function shareStatement(id){
+  const l=db.loans.find(x=>x.id===id), b=borrowerOf(l);
+  const lines=[`${db.settings.name||"Lendly"} — Statement`,`Borrower: ${b.name}`,`As of ${fmtDate(todayISO())}`,"",
+    `Outstanding balance: ${money(outstanding(l))}`,`Total repayable: ${money(repayable(l))}`,`Collected: ${money(collected(l))}`];
+  if(!isPaid(l)&&l.nextDue) lines.push(`Next due date: ${fmtDate(l.nextDue)}`);
+  lines.push("","Salamat po.");
+  const text=lines.join("\n");
+  try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text); toast("Statement copied"); return; }catch(e){}
+  openSheet(`<h2>Statement</h2><p class="desc">Copy this and send it to ${esc(b.name)}.</p><div class="field"><textarea readonly rows="9" onclick="this.select()">${esc(text)}</textarea></div><button class="save" onclick="closeSheet()">Done</button>`);
+}
+
+/* ---------- edit borrower ---------- */
+function editBorrower(id){
+  const b=db.borrowers.find(x=>x.id===id);
+  openSheet(`<h2>Edit borrower</h2>
+    <div class="field"><label>Name</label><input id="e-name" value="${esc(b.name)}"></div>
+    <div class="field"><label>Phone</label><input id="e-phone" type="tel" value="${esc(b.phone||"")}" placeholder="09xx xxx xxxx"></div>
+    <div class="field"><label>Note</label><input id="e-note" value="${esc(b.note||"")}" placeholder="e.g. neighbor, market vendor"></div>
+    <button class="save" onclick="saveBorrower('${id}')">Save</button>`);
+}
+function saveBorrower(id){
+  const b=db.borrowers.find(x=>x.id===id);
+  const name=document.getElementById("e-name").value.trim();
+  if(!name){ toast("Name can't be empty"); return; }
+  b.name=name; b.phone=document.getElementById("e-phone").value.trim(); b.note=document.getElementById("e-note").value.trim();
+  save(); closeSheet(); toast("Saved"); render();
+}
+
+/* ---------- delete ---------- */
+function deleteLoan(id){
+  openSheet(`<h2>Delete loan?</h2><p class="desc">This removes the loan and its full payment history. It can't be undone.</p>
+    <button class="save" style="background:var(--warn-ink)" onclick="confirmDelete('${id}')">Delete permanently</button>
+    <button class="danger" style="color:var(--ink-soft)" onclick="closeSheet()">Keep it</button>`);
+}
+function confirmDelete(id){ db.loans=db.loans.filter(l=>l.id!==id); save(); closeSheet(); toast("Loan deleted"); goHome(); }
+
+/* ---------- settings & backup ---------- */
+function openSettings(){
+  openSheet(`<h2>Settings</h2>
+    <div class="field"><label>Business name (shown at top)</label><input id="s-name" value="${esc(db.settings.name||"")}" placeholder="Lendly"></div>
+    <div class="row2"><div class="field"><label>Default interest %</label><input id="s-rate" inputmode="decimal" value="${db.settings.defaultRate}"></div><div class="field"><label>Currency</label><input id="s-cur" value="${esc(cur())}" maxlength="3"></div></div>
+    <button class="save" onclick="saveSettings()">Save settings</button>
+    <div style="height:18px"></div>
+    <div class="settings-grp">
+      <button class="srow" onclick="exportJSON()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><b>Back up data (JSON)</b></button>
+      <label class="srow" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 8l5-5 5 5M12 3v12"/></svg><b>Restore from backup</b><input type="file" accept="application/json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="srow" onclick="exportCSV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg><b>Export loans (CSV)</b></button>
+    </div>
+    <div class="settings-grp"><button class="srow" onclick="changeKey()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 0-1 1L13 13l2 2 2-2 2 2 2-2-2-2 2-2-2-2"/></svg><b>License activated ✓</b></button></div>
+    <div class="settings-grp"><button class="srow warn" onclick="clearAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></svg><b>Clear all data</b></button></div>
+    <p class="hint">Data is saved on this device. Add it to your home screen or host it online and it stays put, even offline. Back up regularly.</p>`);
+}
+function saveSettings(){
+  db.settings.name=document.getElementById("s-name").value.trim()||"Lendly";
+  db.settings.defaultRate=parseNum(document.getElementById("s-rate").value);
+  db.settings.currency=document.getElementById("s-cur").value.trim()||"₱";
+  save(); closeSheet(); toast("Settings saved"); render();
+}
+function download(name,text,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function exportJSON(){ download("lendly-backup-"+todayISO()+".json",JSON.stringify(db,null,2),"application/json"); toast("Backup downloaded"); }
+function importJSON(input){
+  const f=input.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.loans||!d.borrowers) throw 0; db=d; if(!db.settings) db.settings={name:"Lendly",currency:"₱",defaultRate:20}; save(); closeSheet(); toast("Backup restored"); render(); }catch(e){ toast("That file isn't a valid backup"); } };
+  r.readAsText(f);
+}
+function exportCSV(){
+  const head=["Borrower","Phone","Type","Collateral","Co-maker","Principal","Rate %","Schedule","Start","Next due","Interest","Penalty","Total repayable","Collected","Outstanding","Earned","Status"];
+  const rows=db.loans.map(l=>{const b=borrowerOf(l);return [b.name,b.phone||"",l.type||"",l.collateral||"",l.comaker||"",l.principal,l.rate,schedLabel(l),l.start,l.nextDue||"",totalInterest(l),totalPenalty(l),repayable(l),collected(l),outstanding(l),earned(l),statusOf(l)];});
+  const csv=[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  download("lendly-loans-"+todayISO()+".csv",csv,"text/csv"); toast("CSV downloaded");
+}
+function clearAll(){
+  openSheet(`<h2>Clear everything?</h2><p class="desc">Deletes all borrowers, loans and history on this device. Back up first if unsure.</p>
+    <button class="save" style="background:var(--warn-ink)" onclick="db={borrowers:[],loans:[],settings:db.settings};save();closeSheet();toast('All data cleared');render()">Yes, clear all</button>
+    <button class="danger" style="color:var(--ink-soft)" onclick="openSettings()">Cancel</button>`);
+}
+
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }); }
+if(isActivated()) boot(); else showGate();
+</script>
+</body>
+</html>
